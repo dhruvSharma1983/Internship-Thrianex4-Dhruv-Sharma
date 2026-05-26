@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ShopSphere is a responsive e-commerce product catalog capstone project with client-side routing, filtering, cart drawer, dark mode, and performance-optimized assets." />
+  <meta name="keywords" content="e-commerce catalog, web development capstone, responsive website, javascript project, client-side routing" />
+  <meta name="author" content="Dhruv Sharma" />
+  <meta name="robots" content="index, follow" />
+  <title>ShopSphere | Web Development Capstone</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <style>
+    /* Art direction: modern commerce dashboard → efficient, polished, restrained
+       Palette: neutral warm surfaces with teal accent
+       Typography: Satoshi for body/UI and headings for clean product feel
+       Density: balanced */
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem;
+      --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --space-20: 5rem; --space-24: 6rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #f3f0ec;
+      --color-surface-offset-2: #edeae5; --color-surface-dynamic: #e6e4df; --color-divider: #dcd9d5; --color-border: #d4d1ca;
+      --color-text: #28251d; --color-text-muted: #66645f; --color-text-faint: #8a8782; --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-highlight: #cedcd8;
+      --color-success: #437a22; --color-warning: #964219; --color-error: #a12c7b;
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(40,37,29,.06); --shadow-md: 0 4px 12px rgba(40,37,29,.08); --shadow-lg: 0 12px 32px rgba(40,37,29,.12);
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --content-default: 1120px;
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --font-display: 'Satoshi', 'Inter', sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #1d1c1a;
+      --color-surface-offset-2: #22211f; --color-surface-dynamic: #2d2c2a; --color-divider: #262523; --color-border: #393836;
+      --color-text: #e3e1dd; --color-text-muted: #b5b2ad; --color-text-faint: #8b8882; --color-text-inverse: #171614;
+      --color-primary: #4f98a3; --color-primary-hover: #227f8b; --color-primary-highlight: #313b3b;
+      --color-success: #6daa45; --color-warning: #bb653b; --color-error: #d163a7;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.2); --shadow-md: 0 4px 12px rgba(0,0,0,.3); --shadow-lg: 0 12px 32px rgba(0,0,0,.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: none; text-size-adjust: none; }
+    body { min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.6; background: var(--color-bg); color: var(--color-text); }
+    img, svg { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { border: none; cursor: pointer; background: none; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .skip-link { position: absolute; left: var(--space-4); top: -100px; z-index: 1000; padding: var(--space-3) var(--space-4); background: var(--color-primary); color: var(--color-text-inverse); border-radius: var(--radius-md); }
+    .skip-link:focus { top: var(--space-4); }
+    .app-shell { min-height: 100dvh; display: grid; grid-template-columns: 280px 1fr; }
+    .sidebar { background: var(--color-surface); border-right: 1px solid rgba(40,37,29,.12); padding: var(--space-6); position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+    .brand { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-8); }
+    .brand-mark { width: 42px; height: 42px; color: var(--color-primary); }
+    .brand-text strong { display: block; font-size: var(--text-base); }
+    .brand-text span { display: block; color: var(--color-text-muted); font-size: var(--text-sm); }
+    .nav-group { display: grid; gap: var(--space-2); }
+    .nav-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); min-height: 44px; color: var(--color-text-muted); }
+    .nav-link.active, .nav-link:hover { background: var(--color-primary-highlight); color: var(--color-primary); }
+    .page { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); background: color-mix(in srgb, var(--color-bg) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(40,37,29,.12); }
+    .topbar-left { display: flex; align-items: center; gap: var(--space-4); }
+    .menu-toggle { display: none; min-width: 44px; min-height: 44px; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+    .search { display: flex; align-items: center; gap: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-full); padding: 0 var(--space-4); min-height: 48px; min-width: min(100%, 420px); }
+    .search input { flex: 1; border: none; background: transparent; min-width: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: var(--space-3); }
+    .icon-btn, .theme-toggle { min-width: 44px; min-height: 44px; border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid var(--color-border); display: inline-flex; align-items: center; justify-content: center; }
+    .content { padding: var(--space-6); }
+    .view { display: none; max-width: var(--content-default); margin-inline: auto; }
+    .view.active { display: block; }
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: var(--space-6); margin-bottom: var(--space-8); }
+    .hero-card, .panel, .product-card, .stat-card { background: var(--color-surface); border: 1px solid rgba(40,37,29,.12); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+    .hero-card { padding: var(--space-8); display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); }
+    .eyebrow { color: var(--color-primary); font-size: var(--text-sm); font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+    h1 { font-size: var(--text-xl); line-height: 1.15; max-width: 16ch; }
+    .hero p { color: var(--color-text-muted); max-width: 58ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .btn { min-height: 44px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 700; transition: transform var(--transition-interactive), background var(--transition-interactive), color var(--transition-interactive); }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary { background: var(--color-surface-offset); border: 1px solid var(--color-border); }
+    .hero-visual { padding: var(--space-4); display: grid; place-items: center; background: linear-gradient(135deg, var(--color-surface-offset), var(--color-surface-2)); }
+    .device-preview { width: 100%; aspect-ratio: 4 / 3; border-radius: calc(var(--radius-xl) - var(--space-4)); background: var(--color-bg); border: 1px solid var(--color-border); padding: var(--space-4); display: grid; gap: var(--space-3); }
+    .preview-bar, .preview-card { border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-border); }
+    .preview-bar { height: 44px; }
+    .preview-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+    .preview-card { min-height: 110px; }
+    .stats-grid, .products-grid { display: grid; gap: var(--space-4); }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); margin-bottom: var(--space-8); }
+    .stat-card { padding: var(--space-5); }
+    .stat-card span { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .stat-card strong { display: block; margin-top: var(--space-2); font-size: var(--text-lg); font-variant-numeric: tabular-nums lining-nums; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+    .section-head p { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-5); }
+    .field { display: grid; gap: var(--space-2); }
+    .field label { font-size: var(--text-sm); font-weight: 700; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); }
+    .field textarea { min-height: 140px; padding-block: var(--space-3); }
+    .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .product-card { overflow: hidden; display: grid; }
+    .product-media { aspect-ratio: 4 / 3; background: linear-gradient(135deg, var(--color-primary-highlight), var(--color-surface-offset)); display: grid; place-items: center; padding: var(--space-4); }
+    .product-media svg { width: 78px; height: 78px; color: var(--color-primary); }
+    .product-body { padding: var(--space-5); display: grid; gap: var(--space-3); }
+    .badge { display: inline-flex; align-items: center; padding: .35rem .65rem; background: var(--color-primary-highlight); color: var(--color-primary); border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; width: fit-content; }
+    .price-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+    .price { font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+    .meta { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .panel { padding: var(--space-6); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+    .feature-card { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-surface-offset); border: 1px solid rgba(40,37,29,.1); }
+    .catalog-layout { display: grid; grid-template-columns: 280px 1fr; gap: var(--space-5); }
+    .sticky-panel { position: sticky; top: 92px; align-self: start; }
+    .table-wrap { overflow: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
+    table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
+    th, td { padding: var(--space-4); text-align: left; border-bottom: 1px solid var(--color-divider); font-size: var(--text-sm); }
+    th { color: var(--color-text-muted); font-weight: 700; }
+    .status { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--text-xs); font-weight: 700; }
+    .status::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--color-success); }
+    .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: var(--space-5); }
+    .footer { margin-top: var(--space-10); padding: var(--space-6) 0; color: var(--color-text-muted); font-size: var(--text-sm); border-top: 1px solid var(--color-divider); }
+    .cart-drawer { position: fixed; top: 0; right: -420px; width: min(100%, 420px); height: 100dvh; background: var(--color-surface); border-left: 1px solid var(--color-border); box-shadow: var(--shadow-lg); z-index: 40; transition: right var(--transition-interactive); display: grid; grid-template-rows: auto 1fr auto; }
+    .cart-drawer.open { right: 0; }
+    .cart-head, .cart-foot { padding: var(--space-5); border-bottom: 1px solid var(--color-divider); }
+    .cart-foot { border-bottom: none; border-top: 1px solid var(--color-divider); }
+    .cart-items { overflow-y: auto; padding: var(--space-4); display: grid; gap: var(--space-3); }
+    .cart-item { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-offset); }
+    .toast { position: fixed; left: 50%; bottom: var(--space-5); transform: translateX(-50%) translateY(120px); background: var(--color-text); color: var(--color-text-inverse); padding: var(--space-3) var(--space-5); border-radius: var(--radius-full); transition: transform var(--transition-interactive); z-index: 60; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .empty-state { padding: var(--space-8); text-align: center; color: var(--color-text-muted); background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: var(--radius-xl); }
+    .hidden-mobile { display: inline-flex; }
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: -320px; width: 280px; z-index: 50; transition: left var(--transition-interactive); }
+      .sidebar.open { left: 0; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .hero, .contact-grid, .catalog-layout, .filters, .stats-grid, .features, .products-grid { grid-template-columns: 1fr 1fr; }
+      .catalog-layout { grid-template-columns: 1fr; }
+      .sticky-panel { position: static; }
+    }
+    @media (max-width: 720px) {
+      .topbar { padding-inline: var(--space-4); }
+      .content { padding: var(--space-4); }
+      .hero, .contact-grid, .filters, .stats-grid, .features, .products-grid { grid-template-columns: 1fr; }
+      .search { min-width: 0; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .topbar-left, .topbar-actions { width: 100%; }
+      .topbar-left { justify-content: space-between; }
+      .topbar-actions { justify-content: flex-end; }
+      .hidden-mobile { display: none; }
+      .section-head { flex-direction: column; align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand" aria-label="ShopSphere brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="6"></circle>
+          <path d="M20 31c5-9 19-13 27-8 4 2 6 8 3 12-4 6-13 9-20 9-6 0-10-3-10-7 0-3 2-5 6-6h18" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="brand-text">
+          <strong>ShopSphere</strong>
+          <span>Capstone commerce app</span>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <a class="nav-link active" href="#overview">Overview</a>
+        <a class="nav-link" href="#catalog">Catalog</a>
+        <a class="nav-link" href="#orders">Orders</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+    </aside>
+
+    <div class="page">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+          <form class="search" role="search" aria-label="Search products">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search by product name or category" />
+          </form>
+        </div>
+        <div class="topbar-actions">
+          <button class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode">☾</button>
+          <button class="icon-btn" id="cartButton" aria-label="Open cart">🛒</button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <section class="view active" id="overview-view">
+          <div class="hero">
+            <article class="hero-card">
+              <p class="eyebrow">Full-stack deployment capstone</p>
+              <h1>Responsive product catalog with routing, cart, filters, and deployment-ready architecture.</h1>
+              <p>This project combines modular frontend sections, hash-based navigation, performance-focused CSS, responsive layouts, and polished interaction states into one production-style web application.</p>
+              <div class="cta-row">
+                <a class="btn btn-primary" href="#catalog">Explore catalog</a>
+                <a class="btn btn-secondary" href="#contact">Open contact form</a>
+              </div>
+            </article>
+            <div class="hero-visual hero-card" aria-hidden="true">
+              <div class="device-preview">
+                <div class="preview-bar"></div>
+                <div class="preview-grid">
+                  <div class="preview-card"></div>
+                  <div class="preview-card"></div>
+                  <div class="preview-card"></div>
+                  <div class="preview-card"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="stats-grid" aria-label="Key metrics">
+            <article class="stat-card"><span>Products live</span><strong id="metric-products">0</strong></article>
+            <article class="stat-card"><span>Categories</span><strong id="metric-categories">0</strong></article>
+            <article class="stat-card"><span>Cart value</span><strong id="metric-cart">₹0</strong></article>
+            <article class="stat-card"><span>Avg. rating</span><strong id="metric-rating">0.0</strong></article>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <div>
+                <h2>Featured collection</h2>
+                <p>Client-side rendered catalog cards with sorting, filters, and cart actions.</p>
+              </div>
+            </div>
+            <div class="products-grid" id="featuredProducts" aria-live="polite"></div>
+          </section>
+
+          <section class="panel" style="margin-top: var(--space-8);">
+            <div class="section-head">
+              <div>
+                <h2>Project highlights</h2>
+                <p>Mapped directly to the internship task requirements.</p>
+              </div>
+            </div>
+            <div class="features">
+              <article class="feature-card"><h3>Modular frontend</h3><p class="meta">Reusable product cards, panels, filters, and cart drawer components built with semantic HTML and vanilla JavaScript.</p></article>
+              <article class="feature-card"><h3>Client-side routing</h3><p class="meta">Hash navigation powers overview, catalog, orders, and contact views without page reloads.</p></article>
+              <article class="feature-card"><h3>Deployment ready</h3><p class="meta">Single-file static app works on Vercel, Netlify, and Render with no backend dependency.</p></article>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="catalog-view">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Catalog</p>
+              <h2>Product browser</h2>
+              <p>Filter by category, price, and sort order with instant updates.</p>
+            </div>
+          </div>
+          <div class="catalog-layout">
+            <aside class="panel sticky-panel" aria-label="Catalog filters">
+              <form id="filterForm" class="filters" style="grid-template-columns: 1fr; margin-bottom: 0;">
+                <div class="field">
+                  <label for="categoryFilter">Category</label>
+                  <select id="categoryFilter">
+                    <option value="all">All categories</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="priceFilter">Price range</label>
+                  <select id="priceFilter">
+                    <option value="all">All prices</option>
+                    <option value="0-1000">Under ₹1,000</option>
+                    <option value="1000-2000">₹1,000 - ₹2,000</option>
+                    <option value="2000-100000">Above ₹2,000</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sortFilter">Sort by</label>
+                  <select id="sortFilter">
+                    <option value="featured">Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="rating-desc">Rating</option>
+                  </select>
+                </div>
+                <button class="btn btn-secondary" type="button" id="resetFilters">Reset filters</button>
+              </form>
+            </aside>
+            <div>
+              <div class="products-grid" id="catalogProducts" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="orders-view">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Operations</p>
+              <h2>Recent orders</h2>
+              <p>Structured table layout with status, totals, and fulfillment data.</p>
+            </div>
+            <button class="btn btn-secondary" id="exportCsv">Export CSV</button>
+          </div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Item</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="contact-view">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Accessible form</p>
+              <h2>Contact sales</h2>
+              <p>Keyboard-friendly, labeled form with validation and success feedback.</p>
+            </div>
+          </div>
+          <div class="contact-grid">
+            <article class="panel">
+              <h3>Why this page matters</h3>
+              <p class="meta" style="margin-top: var(--space-3);">The internship task asks for a professional-grade final project. This form demonstrates form semantics, accessible labels, focus states, and polished client-side validation patterns.</p>
+              <div style="margin-top: var(--space-5); display: grid; gap: var(--space-3);">
+                <div class="status">Responsive and tab navigable</div>
+                <div class="status">Semantic sections and headings</div>
+                <div class="status">Optimized for deployment</div>
+              </div>
+            </article>
+            <form class="panel" id="contactForm" novalidate>
+              <div class="field">
+                <label for="name">Full name</label>
+                <input id="name" name="name" type="text" required aria-required="true" />
+              </div>
+              <div class="field" style="margin-top: var(--space-4);">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" required aria-required="true" />
+              </div>
+              <fieldset style="margin-top: var(--space-4); border: none; display: grid; gap: var(--space-2);">
+                <legend style="font-size: var(--text-sm); font-weight: 700; margin-bottom: var(--space-2);">Inquiry type</legend>
+                <label><input type="radio" name="inquiry" value="demo" checked /> Demo request</label>
+                <label><input type="radio" name="inquiry" value="pricing" /> Pricing</label>
+              </fieldset>
+              <div class="field" style="margin-top: var(--space-4);">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" required aria-required="true" placeholder="Tell us about your project goals"></textarea>
+              </div>
+              <div class="cta-row" style="margin-top: var(--space-5);">
+                <button class="btn btn-primary" type="submit">Send inquiry</button>
+                <button class="btn btn-secondary" type="reset">Reset</button>
+              </div>
+              <p id="formMessage" class="meta" style="margin-top: var(--space-4);" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+
+        <footer class="footer">
+          Built as a Web Development Capstone Project for internship submission, with semantic HTML5, responsive CSS3, client-side JavaScript, and deployment-ready architecture.
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-head section-head" style="margin-bottom: 0;">
+      <div>
+        <h2>Cart</h2>
+        <p id="cartCountText">0 items selected</p>
+      </div>
+      <button class="icon-btn" id="closeCart" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="price-row" style="margin-bottom: var(--space-4);">
+        <span>Total</span>
+        <strong class="price" id="cartTotal">₹0</strong>
+      </div>
+      <button class="btn btn-primary" style="width: 100%;">Proceed to checkout</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Added to cart</div>
+
+  <script>
+    const products = [
+      { id: 1, name: 'Aura Headphones', category: 'Audio', price: 2499, rating: 4.8, inventory: 18, accent: 'sound' },
+      { id: 2, name: 'Slate Backpack', category: 'Travel', price: 1899, rating: 4.6, inventory: 27, accent: 'bag' },
+      { id: 3, name: 'Pulse Smartwatch', category: 'Wearables', price: 3299, rating: 4.7, inventory: 12, accent: 'watch' },
+      { id: 4, name: 'Luma Desk Lamp', category: 'Home', price: 1199, rating: 4.5, inventory: 35, accent: 'lamp' },
+      { id: 5, name: 'Pixel Keyboard', category: 'Accessories', price: 2799, rating: 4.9, inventory: 16, accent: 'keyboard' },
+      { id: 6, name: 'Terra Bottle', category: 'Fitness', price: 799, rating: 4.4, inventory: 42, accent: 'bottle' }
+    ];
+    const orders = [
+      { id: 'SS-201', customer: 'Riya Gupta', item: 'Aura Headphones', total: 2499, status: 'Shipped' },
+      { id: 'SS-202', customer: 'Aman Verma', item: 'Pulse Smartwatch', total: 3299, status: 'Processing' },
+      { id: 'SS-203', customer: 'Sneha Mehta', item: 'Slate Backpack', total: 1899, status: 'Delivered' },
+      { id: 'SS-204', customer: 'Kabir Jain', item: 'Pixel Keyboard', total: 2799, status: 'Packed' }
+    ];
+    const state = { query: '', category: 'all', price: 'all', sort: 'featured', cart: [], theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+
+    const routeMap = { '#overview': 'overview-view', '#catalog': 'catalog-view', '#orders': 'orders-view', '#contact': 'contact-view' };
+    const icon = (type) => ({
+      sound: '<svg viewBox="0 0 64 64" fill="none"><path d="M16 37V27a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v10" stroke="currentColor" stroke-width="4"/><path d="M18 35a6 6 0 0 0 0 12h2V35h-2Zm28 0v12h2a6 6 0 1 0 0-12h-2Z" fill="currentColor"/><path d="M32 19v-5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+      bag: '<svg viewBox="0 0 64 64" fill="none"><path d="M18 24h28l-3 26H21l-3-26Z" stroke="currentColor" stroke-width="4"/><path d="M24 24a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="4"/></svg>',
+      watch: '<svg viewBox="0 0 64 64" fill="none"><rect x="20" y="18" width="24" height="28" rx="8" stroke="currentColor" stroke-width="4"/><path d="M26 6h12l2 12H24l2-12Zm-2 40h16l-2 12H26l-2-12Z" stroke="currentColor" stroke-width="4"/></svg>',
+      lamp: '<svg viewBox="0 0 64 64" fill="none"><path d="M22 26h20l-5-12H27l-5 12Z" stroke="currentColor" stroke-width="4"/><path d="M32 26v18" stroke="currentColor" stroke-width="4"/><path d="M24 50h16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+      keyboard: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="20" width="44" height="24" rx="6" stroke="currentColor" stroke-width="4"/><path d="M18 28h4M26 28h4M34 28h4M42 28h4M18 36h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+      bottle: '<svg viewBox="0 0 64 64" fill="none"><path d="M28 10h8v8l4 6v24a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6V24l4-6v-8Z" stroke="currentColor" stroke-width="4"/></svg>'
+    }[type]);
+
+    const formatCurrency = (value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+    const filteredProducts = () => {
+      let data = [...products].filter(p => p.name.toLowerCase().includes(state.query) || p.category.toLowerCase().includes(state.query));
+      if (state.category !== 'all') data = data.filter(p => p.category === state.category);
+      if (state.price !== 'all') {
+        const [min, max] = state.price.split('-').map(Number);
+        data = data.filter(p => p.price >= min && p.price <= max);
+      }
+      if (state.sort === 'price-asc') data.sort((a,b) => a.price - b.price);
+      if (state.sort === 'price-desc') data.sort((a,b) => b.price - a.price);
+      if (state.sort === 'rating-desc') data.sort((a,b) => b.rating - a.rating);
+      return data;
+    };
+
+    function productCard(product) {
+      return `<article class="product-card"><div class="product-media">${icon(product.accent)}</div><div class="product-body"><span class="badge">${product.category}</span><div><h3>${product.name}</h3><p class="meta">Rating ${product.rating} · ${product.inventory} in stock</p></div><div class="price-row"><span class="price">${formatCurrency(product.price)}</span><button class="btn btn-primary add-cart" data-id="${product.id}">Add</button></div></div></article>`;
+    }
+
+    function renderProducts() {
+      const data = filteredProducts();
+      const catalog = document.getElementById('catalogProducts');
+      const featured = document.getElementById('featuredProducts');
+      const content = data.length ? data.map(productCard).join('') : '<div class="empty-state">No products match the current filters.</div>';
+      catalog.innerHTML = content;
+      featured.innerHTML = products.slice(0, 3).map(productCard).join('');
+      document.querySelectorAll('.add-cart').forEach(btn => btn.addEventListener('click', addToCart));
+    }
+
+    function renderOrders() {
+      document.getElementById('ordersTable').innerHTML = orders.map(order => `<tr><td>${order.id}</td><td>${order.customer}</td><td>${order.item}</td><td>${formatCurrency(order.total)}</td><td><span class="status">${order.status}</span></td></tr>`).join('');
+    }
+
+    function renderMetrics() {
+      document.getElementById('metric-products').textContent = products.length;
+      document.getElementById('metric-categories').textContent = [...new Set(products.map(p => p.category))].length;
+      const cartTotal = state.cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('metric-cart').textContent = formatCurrency(cartTotal);
+      document.getElementById('metric-rating').textContent = (products.reduce((sum, p) => sum + p.rating, 0) / products.length).toFixed(1);
+    }
+
+    function renderCategories() {
+      const categories = [...new Set(products.map(p => p.category))];
+      document.getElementById('categoryFilter').innerHTML = '<option value="all">All categories</option>' + categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function addToCart(event) {
+      const item = products.find(p => p.id === Number(event.currentTarget.dataset.id));
+      state.cart.push(item);
+      renderCart();
+      showToast(`${item.name} added to cart`);
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItems');
+      list.innerHTML = state.cart.length ? state.cart.map((item, index) => `<div class="cart-item"><div><strong>${item.name}</strong><p class="meta">${item.category}</p></div><div><div class="price">${formatCurrency(item.price)}</div><button class="meta remove-item" data-index="${index}">Remove</button></div></div>`).join('') : '<div class="empty-state">Your cart is empty.</div>';
+      document.getElementById('cartTotal').textContent = formatCurrency(state.cart.reduce((sum, item) => sum + item.price, 0));
+      document.getElementById('cartCountText').textContent = `${state.cart.length} item${state.cart.length === 1 ? '' : 's'} selected`;
+      renderMetrics();
+      document.querySelectorAll('.remove-item').forEach(btn => btn.addEventListener('click', (e) => {
+        state.cart.splice(Number(e.currentTarget.dataset.index), 1);
+        renderCart();
+      }));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function applyRoute() {
+      const hash = routeMap[location.hash] ? location.hash : '#overview';
+      document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+      document.getElementById(routeMap[hash]).classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.toggle('active', link.getAttribute('href') === hash));
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function exportOrdersCsv() {
+      const rows = [['Order ID', 'Customer', 'Item', 'Total', 'Status'], ...orders.map(o => [o.id, o.customer, o.item, o.total, o.status])];
+      const csv = rows.map(row => row.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'shopsphere-orders.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => { state.query = e.target.value.trim().toLowerCase(); renderProducts(); });
+    document.getElementById('categoryFilter').addEventListener('change', (e) => { state.category = e.target.value; renderProducts(); });
+    document.getElementById('priceFilter').addEventListener('change', (e) => { state.price = e.target.value; renderProducts(); });
+    document.getElementById('sortFilter').addEventListener('change', (e) => { state.sort = e.target.value; renderProducts(); });
+    document.getElementById('resetFilters').addEventListener('click', () => { state.category = 'all'; state.price = 'all'; state.sort = 'featured'; state.query = ''; document.getElementById('filterForm').reset(); document.getElementById('searchInput').value = ''; renderProducts(); });
+    document.getElementById('cartButton').addEventListener('click', () => { const drawer = document.getElementById('cartDrawer'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); });
+    document.getElementById('closeCart').addEventListener('click', () => { const drawer = document.getElementById('cartDrawer'); drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); });
+    document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+    document.getElementById('exportCsv').addEventListener('click', exportOrdersCsv);
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const message = document.getElementById('formMessage');
+      if (!form.checkValidity()) {
+        message.textContent = 'Please complete all required fields with valid information.';
+        message.style.color = 'var(--color-error)';
+        form.reportValidity();
+        return;
+      }
+      message.textContent = 'Inquiry submitted successfully. This demo keeps data client-side for static deployment.';
+      message.style.color = 'var(--color-success)';
+      form.reset();
+    });
+    document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.querySelector('[data-theme-toggle]').textContent = state.theme === 'dark' ? '☀' : '☾';
+      document.querySelector('[data-theme-toggle]').setAttribute('aria-label', `Switch to ${state.theme === 'dark' ? 'light' : 'dark'} mode`);
+    });
+    window.addEventListener('hashchange', applyRoute);
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.querySelector('[data-theme-toggle]').textContent = state.theme === 'dark' ? '☀' : '☾';
+    renderCategories();
+    renderProducts();
+    renderOrders();
+    renderCart();
+    renderMetrics();
+    applyRoute();
+  </script>
+</body>
+</html>
